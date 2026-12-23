@@ -559,7 +559,7 @@ nav .languages button{min-width:0;white-space:normal;overflow-wrap:anywhere}
 <label>PALDO &amp; IYAK sounds<input id="alertSounds" type="checkbox" role="switch" checked></label>
 <label>Vibrate on alerts<input id="vibrate" type="checkbox" role="switch" checked></label>
 </div>
-<h3 id="leaveSettings"></h3><div id="leavePrefs" class="prefs"><small id="creditHelp"></small><label><span id="nightCreditA"></span><input id="lcA" value="4" inputmode="decimal"></label><label><span id="nightCreditB"></span><input id="lcB" value="0" inputmode="decimal"></label><label><span id="nightCreditC"></span><input id="lcC" value="3.75" inputmode="decimal"></label><label><span id="allowTextA"></span><input type="checkbox" role="switch" id="allowLeaveA"></label><label><span id="allowTextB"></span><input type="checkbox" role="switch" id="allowLeaveB"></label><label><span id="allowTextC"></span><input type="checkbox" role="switch" id="allowLeaveC" checked></label></div><h3><span id="defaultHeading"></span><button class="info" type="button" aria-expanded="false" data-topic="goal"><span aria-hidden="true">i</span></button></h3>
+<h3 id="leaveSettings"></h3><div id="leavePrefs" class="prefs"><small id="creditHelp"></small><label><span id="nightCreditA"></span><input id="lcA" value="4" inputmode="decimal"></label><label><span id="nightCreditB"></span><input id="lcB" value="0" inputmode="decimal"></label><label><span id="nightCreditC"></span><input id="lcC" value="3.75" inputmode="decimal"></label><label><span id="allowTextA"></span><input type="checkbox" role="switch" id="allowLeaveA"></label><label><span id="allowTextB"></span><input type="checkbox" role="switch" id="allowLeaveB"></label><label><span id="allowTextC"></span><input type="checkbox" role="switch" id="allowLeaveC"></label></div><h3><span id="defaultHeading"></span><button class="info" type="button" aria-expanded="false" data-topic="goal"><span aria-hidden="true">i</span></button></h3>
 <div class="prefs"><div id="defaultBox"><small id="goalNote"></small><button id="changeDefault" aria-haspopup="dialog" aria-controls="targetSheet"></button></div><label>Raining yen bills<input id="rain" type="checkbox" role="switch" checked></label></div>
 <p>After you enter deductions, alerts start 1 second after your last edit.</p>
 </dialog>
@@ -604,7 +604,7 @@ nav .languages button{min-width:0;white-space:normal;overflow-wrap:anywhere}
 const $=id=>document.getElementById(id),yen=n=>(n<0?'−':'')+'¥'+Math.abs(n).toLocaleString('en-US')
 const shifts=['A','B','C']
 for(const k of shifts)$('shifts').insertAdjacentHTML('beforeend','<label>'+k+' ban · Night hours / shift<input inputmode="decimal" id="n'+k+'" value="'+({A:4,B:0,C:3.75}[k])+'"></label><label>'+k+' ban · Allowance ¥ / shift<input inputmode="decimal" id="a'+k+'" value="'+({A:1500,B:0,C:1000}[k])+'"></label>')
-const appVersion='v1.0.24'
+const appVersion='v1.0.25'
 const terms={
 "Use one row per day. Enter time lost, not the clock time.": "Isang row bawat araw. Ilagay kung gaano katagal ang late o undertime.", "Late hours": "Late (oras)", "Left early (hr)": "Undertime (oras)", "Add another day": "Magdagdag ng araw", "Remove day": "Alisin ang araw", "Night premium hours lost": "Bawas sa night hours", "Using exact night hours.": "Gamit ang eksaktong night hours.", "Enter no more than one adjustment per day worked for each ban.": "Isang adjustment lang bawat araw na pinasok sa bawat ban.", "Late and early hours exceed one shift.": "Lampas sa isang shift ang late at undertime.", "Check late and early hours. Use 0.5 or 0:30 for 30 minutes.": "I-check ang late at undertime. Para sa 30 minuto, ilagay ang 0.5 o 0:30.",
 
@@ -1647,7 +1647,7 @@ function drawMode(){
  $('paidHeading').textContent=words('Paid leave','Paid leave')
  $('leaveInstructions').textContent=jobMode?words('Enter full paid leave days already counted in Jobcan attendance and working hours. Keep the original night hours.','Ilagay ang full-day leave na kasama na sa bilang ng araw at oras sa Jobcan. Kopyahin ang orihinal na night hours.'):words('Enter full days off with pay. Paldometer adds regular hours and night credits for the scheduled shift.','Ilagay ang buong araw na paid leave. Awtomatikong idadagdag ang basic hours at night credit.')
  $('leaveSettings').textContent=words('Paid leave per ban','Paid leave bawat ban')
- $('creditHelp').textContent=words('Paldometer adds the night hours below for each full day of paid leave on that shift. Set the credit to 0 if Jobcan already includes it. By default, only C ban includes the shift allowance on paid leave.','Sa bawat buong araw ng paid leave, idinadagdag ng Paldometer ang night hours ng naka-schedule na ban. Gawing 0 kung kasama na sa Jobcan. Sa default, C ban lang ang may shift allowance sa paid leave.')
+ $('creditHelp').textContent=words('Paldometer adds the night hours below for each full day of paid leave on that shift. Set the credit to 0 if Jobcan already includes it. Shift allowances are off by default for paid leave.','Sa bawat buong araw ng paid leave, idinadagdag ng Paldometer ang night hours ng naka-schedule na ban. Gawing 0 kung kasama na sa Jobcan. Naka-off ang shift allowance sa paid leave bilang default.')
  for(const k of shifts)$('allowText'+k).textContent=banName(k)+' · '+words('Pay shift allowance on leave','May shift allowance sa leave')
  for(const k of shifts){
   $('nightCredit'+k).textContent=banName(k)+words(' · Night credit',' · Night credit')
@@ -1805,7 +1805,7 @@ $('jobReset').onclick=()=>{
 }
 function persistEntries(){
  try{
-  localStorage.setItem('pal14',JSON.stringify({otherDraft,sourcePDF,selectedBan,mode:jobMode?'job':'quick',adjustments:workRows,goalDefault:factoryTarget,personalTarget,currentTarget,...Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))}))
+  localStorage.setItem('pal14',JSON.stringify({leaveAllowanceDefaults:2,otherDraft,sourcePDF,selectedBan,mode:jobMode?'job':'quick',adjustments:workRows,goalDefault:factoryTarget,personalTarget,currentTarget,...Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))}))
   $('saved').textContent='Saved on this device · '+appVersion
  }catch{$('saved').textContent='Saving unavailable. Keep this page open.'}
 }
@@ -1972,6 +1972,8 @@ try{
  currentTarget=targetValue(data.currentTarget)??personalTarget
  if(!('alertSounds' in data))data.alertSounds=data.sound!==false&&data.voice!==false
  if(data.allowLeave===true)for(const k of shifts)if(!('allowLeave'+k in data))data['allowLeave'+k]=true
+ // Older saves automatically stored the provisional C leave allowance as enabled.
+ if(!data.leaveAllowanceDefaults)data.allowLeaveC=false
  for(let f of fields)if(f.id in data){if(f.type==='checkbox')f.checked=data[f.id];else f.value=data[f.id]}
  if(data.adjustments)loadAdjustments(data.adjustments)
  sourcePDF=!!data.sourcePDF
