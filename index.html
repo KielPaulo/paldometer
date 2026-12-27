@@ -526,9 +526,18 @@ article.starting + #modeBox #modePick{margin-bottom:0}
 #offPanel .grid .unitField{min-height:45px}
 #offPanel .grid .unitText{font-size:11px}
 #offPanel .grid input{font-size:16px}
-#offPanel #offAuto{padding:10px;background:#edf4eb;color:#204c3a;border-radius:10px;font-weight:600;font-size:13px}
-#offAdjust,#offRestore{font-size:13px;padding:10px 12px;background:#fff3cc;color:#514014;border:1px solid #e3cf95;border-radius:10px}
-#offRestore{margin:8px 0}
+#offPanel .offHeading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px}
+.offHeading button,.offEditor button:not(.colonKey){border:0;border-radius:10px;min-height:44px;background:#edf4eb;color:#204c3a;font-size:13px;padding:6px 10px}
+.offHeading button{white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.offHeading svg{vertical-align:middle;margin-left:6px}
+.offHeading button.adjusted{background:#fff0be;color:#654b0b}
+#offPanel .offHeading small{font-size:10px;color:inherit}
+.offEditor{background:#f8f7ef;border-radius:12px;padding:10px;margin:6px 0}
+#offPanel .offEditor label{display:block;border:0;margin:6px 0;padding:0}
+.offEditor label>span:first-child{display:none}
+#offPanel .offEditor .durationBlock{width:100%}
+.offEditor .actionsOff{display:flex;justify-content:space-between;gap:5px}
+.offEditor button:last-child{background:#204c3a;color:white}
 #offPanel #offClear{display:block;margin-top:6px}
 #offPanel #offClear[hidden]{display:none}
 #extras[hidden],#attendance[hidden],#sharedHint[hidden]{display:none}
@@ -631,13 +640,13 @@ article.starting + #modeBox #modePick{margin-bottom:0}
 </div>
 <details id="offPanel"><summary><span id="offTitle"></span><small id="offCount"></small></summary>
 <p id="offGuide"></p>
-<div id="offQuick"><div class="shiftGroup"><b id="blueShift" style="color:#19599a">公休 · Kōkyū</b><div class="grid"><label>A ban<input id="blueA" inputmode="numeric" placeholder="0"></label><label>B ban<input id="blueB" inputmode="numeric" placeholder="0"></label><label>C ban<input id="blueC" inputmode="numeric" placeholder="0"></label></div></div><div class="shiftGroup"><b id="redShift" style="color:#a4353d">法休 · Hōkyū</b><div class="grid"><label>A ban<input id="redA" inputmode="numeric" placeholder="0"></label><label>B ban<input id="redB" inputmode="numeric" placeholder="0"></label><label>C ban<input id="redC" inputmode="numeric" placeholder="0"></label></div></div><p id="offAuto"></p><button type="button" id="offAdjust" aria-controls="offManual"></button></div>
+<div id="offQuick"><div class="shiftGroup"><b id="blueShift" style="color:#19599a">公休 · Kōkyū</b><div class="grid"><label>A ban<input id="blueA" inputmode="numeric" placeholder="0"></label><label>B ban<input id="blueB" inputmode="numeric" placeholder="0"></label><label>C ban<input id="blueC" inputmode="numeric" placeholder="0"></label></div></div><div class="shiftGroup"><b id="redShift" style="color:#a4353d">法休 · Hōkyū</b><div class="grid"><label>A ban<input id="redA" inputmode="numeric" placeholder="0"></label><label>B ban<input id="redB" inputmode="numeric" placeholder="0"></label><label>C ban<input id="redC" inputmode="numeric" placeholder="0"></label></div></div><div class="shiftGroup"><b id="nightShift"></b></div></div>
 <div id="offLegacy"><div ><p id="offDaysTip"></p><div class="grid"><label>A ban<input id="offA" inputmode="numeric" placeholder="0"></label><label>B ban<input id="offB" inputmode="numeric" placeholder="0"></label><label>C ban<input id="offC" inputmode="numeric" placeholder="0"></label></div></div></div>
-<div id="offManual"><p id="offManualTip"></p>
+<div id="offManual">
 <label><span><b id="blueName"></b><small>公休日労働時間 · kōkyūbi rōdō jikan</small></span><input id="blueH" inputmode="decimal" placeholder="0:00"></label>
 <label><span><b id="redName"></b><small>法定休日労働時間 · hōtei kyūjitsu rōdō jikan</small></span><input id="redH" inputmode="decimal" placeholder="0:00"></label>
 <label><span><b id="offNightName"></b><small>休日深夜時間 · kyūjitsu shinya jikan</small></span><input id="offNight" inputmode="decimal" placeholder="0:00"></label>
-<button type="button" id="offRestore"></button></div><div id="offJob"><label><span id="overlapName"></span><input id="offOverlap" inputmode="decimal" placeholder="0:00"></label><p id="overlapTip"></p></div>
+</div><div id="offJob"><label><span id="overlapName"></span><input id="offOverlap" inputmode="decimal" placeholder="0:00"></label><p id="overlapTip"></p></div>
 
 <button type="button" id="offClear"></button></details>
 <div id="offPay" hidden></div>
@@ -732,7 +741,7 @@ article.starting + #modeBox #modePick{margin-bottom:0}
 const $=id=>document.getElementById(id),yen=n=>(n<0?'−':'')+'¥'+Math.abs(n).toLocaleString('en-US')
 const shifts=['A','B','C']
 for(const k of shifts)$('shifts').insertAdjacentHTML('beforeend','<label>'+k+' ban · Night hours / shift<input inputmode="decimal" id="n'+k+'" value="'+({A:4,B:0,C:3.75}[k])+'"></label><label>'+k+' ban · Allowance ¥ / shift<input inputmode="decimal" id="a'+k+'" value="'+({A:1500,B:0,C:1000}[k])+'"></label>')
-const appVersion='v1.0.5'
+const appVersion='v1.0.6'
 const terms={
 "Use one row per day. Enter time lost, not the clock time.": "Isang row bawat araw. Ilagay kung gaano katagal ang late o undertime.", "Late hours": "Late (oras)", "Left early (hr)": "Undertime (oras)", "Add another day": "Magdagdag ng araw", "Remove day": "Alisin ang araw", "Night hours lost": "Bawas sa night hours", "Using exact night hours.": "Gamit ang eksaktong night hours.", "Enter no more than one adjustment per day worked for each ban.": "Isang adjustment lang bawat araw na pinasok sa bawat ban.", "Late and early hours exceed one shift.": "Lampas sa isang shift ang late at undertime.", "Check late and early hours. Use 0.5 or 0:30 for 30 minutes.": "I-check ang late at undertime. Para sa 30 minuto, ilagay ang 0.5 o 0:30.",
 
@@ -1064,7 +1073,35 @@ $('restore').onclick=()=>{
 
 const offHours=['blueH','redH','offNight','offOverlap'],oldOffDays=['offA','offB','offC'],shiftKeys=shifts.flatMap(k=>['blue'+k,'red'+k]),offDays=[...oldOffDays,...shiftKeys],offKeys=[...offHours,...offDays]
 const manualKeys=['blueH','redH','offNight']
-const hasManual=()=>manualKeys.some(k=>$(k).value.trim())
+let openHour=''
+const hourRows={blueH:'blueShift',redH:'redShift',offNight:'nightShift'}
+for(const id of manualKeys){
+ const title=$(hourRows[id]),head=document.createElement('div'),editor=document.createElement('div')
+ head.className='offHeading'
+ title.before(head)
+ head.append(title)
+ const toggle=document.createElement('button')
+ toggle.type='button'
+ toggle.id=id+'Edit'
+ toggle.setAttribute('aria-controls',id+'Editor')
+ toggle.innerHTML='<span></span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></svg><small></small>'
+ head.append(toggle)
+ editor.className='offEditor'
+ editor.id=id+'Editor'
+ editor.hidden=true
+ editor.innerHTML='<small></small><div class="actionsOff"><button type="button"></button><button type="button"></button></div>'
+ head.after(editor)
+ const [reset,done]=editor.querySelectorAll('button')
+ done.onclick=()=>{openHour='';compute();toggle.focus({preventScroll:true})}
+ reset.onclick=()=>{$(id).value='';done.click()}
+ toggle.onclick=()=>{
+  if(openHour===id)return done.click()
+  openHour=id
+  compute()
+  $(id).focus()
+  $(id).select()
+ }
+}
 const legacyOff=()=>!jobMode&&oldOffDays.some(k=>$(k).value.trim())
 function restoreOffView(){
  // Older saved entries stored a single set of shift counts across both day-off types.
@@ -1078,19 +1115,9 @@ function restoreOffView(){
    if(!$('offNight').value)$('offNight').value='0'
   }
  }
- $('offAdjust').setAttribute('aria-expanded',String(!jobMode&&hasManual()))
+ openHour=''
 }
-$('offAdjust').onclick=()=>{
- const open=$('offManual').hidden
- $('offAdjust').setAttribute('aria-expanded',String(open))
- offText()
-}
-$('offRestore').onclick=()=>{
- for(const id of manualKeys)$(id).value=''
- restoreOffView()
- compute()
-}
-$('offClear').onclick=()=>{$('offAdjust').setAttribute('aria-expanded','false');for(const key of offKeys)$(key).value='';compute()}
+$('offClear').onclick=()=>{openHour='';for(const key of offKeys)$(key).value='';compute()}
 const fields=[...document.querySelectorAll('input:not(#workEdit input):not(#targetInput)')],monthly=[...offKeys,'dA','dB','dC','ot','notime','jobTotal','jobNight','jobOT','paidA','paidB','paidC','leave','miss','credit']
 const fmt=x=>Math.floor(Math.round(x*60)/60)+':'+String(Math.round(x*60)%60).padStart(2,'0')
 function number(id,max=9999999){
@@ -1854,19 +1881,40 @@ function offText(){
  $('offCount').textContent=''
  $('offPay').hidden=true
  $('offJob').hidden=!jobMode
- const legacy=legacyOff(),editing=$('offAdjust').getAttribute('aria-expanded')==='true'
- $('offQuick').hidden=jobMode||legacy
+ const legacy=legacyOff(),direct=jobMode||legacy
+ $('offQuick').hidden=direct
  $('offLegacy').hidden=!legacy
- $('offManual').hidden=!jobMode&&!legacy&&!editing
- $('offManualTip').hidden=jobMode||legacy
- $('offRestore').hidden=jobMode||legacy||!hasManual()
- $('offAdjust').textContent=editing?w('Hide hours','Itago ang oras'):w('Adjust hours','Baguhin ang oras')
- $('offManualTip').textContent=w('Replace the full monthly totals below. Leave blank for automatic hours. Include night hours in the shift totals.','Ilagay ang kabuuang oras sa buwan. Iwanang blangko para automatic. Kasama sa oras ng shift ang night hours.')
- $('offRestore').textContent=w('Use automatic hours','Ibalik sa automatic')
+ $('offManual').hidden=!direct
+ if(direct)openHour=''
  $('offClear').hidden=!offKeys.some(k=>$(k).value)
  for(const [key,term] of [['blue','公休 · Kōkyū'],['red','法休 · Hōkyū']]){
   $(key+'Shift').textContent=term+' · '+$(key+'Rate').value+'%'
   for(const k of shifts)$(key+k).setAttribute('aria-label',term+' '+k+' ban '+w('days','araw'))
+ }
+
+ $('nightShift').textContent=w('Night hours included','Kasamang night hours')
+ for(const id of manualKeys){
+  const input=$(id),label=input.closest('label'),editor=$(id+'Editor'),toggle=$(id+'Edit')
+  const title=$(hourRows[id]).textContent
+  if(direct){
+   if(label.parentNode!==$('offManual'))$('offManual').append(label)
+   input.removeAttribute('aria-label')
+   continue
+  }
+  if(label.parentNode!==editor)editor.firstChild.after(label)
+  input.setAttribute('aria-label',title+' '+w('hours','oras'))
+  editor.hidden=openHour!==id
+  toggle.setAttribute('aria-expanded',String(!editor.hidden))
+  toggle.setAttribute('aria-label',w('Edit ','Baguhin ang ')+title)
+  const custom=!!input.value.trim()
+  toggle.classList.toggle('adjusted',custom)
+  toggle.firstChild.textContent=custom?input.value:'—'
+  toggle.lastChild.textContent=custom?w('Adjusted','Binago'):''
+  toggle.lastChild.hidden=!custom
+  editor.firstChild.textContent=id==='offNight'?w('Night hours already included in both day-off totals combined.','Kabuuang oras sa gabi na kasama na sa 公休 at 法休.'):w('Monthly total including night hours.','Kabuuang oras sa buwan, kasama ang oras sa gabi.')
+  const actions=editor.lastChild
+  actions.firstChild.textContent=w('Use automatic','Ibalik sa auto')
+  actions.lastChild.textContent=w('Done','Tapos')
  }
 
  $('offGuide').textContent=(jobMode?w('Keep all days and hours in the Jobcan totals above. Copy the breakdown here. If the PDF groups holidays together, check each date for 公休 or 法休.','Isama lahat sa Jobcan totals sa itaas. Kung pinagsama ang holidays sa PDF, tingnan ang 公休 o 法休 sa bawat petsa.'):w('Include these days in attendance. Leave their hours out of both OT fields above.','Isama sa attendance ang pasok sa day off. Huwag isama ang oras nito sa dalawang OT field sa itaas.'))+' '+w('Follow the Japanese labels if colors differ.','Sundin ang Japanese label kung iba ang kulay.')
@@ -2170,7 +2218,6 @@ function calculate(){
  const automatic=!jobMode&&!legacyOff()
  const counts={blue:0,red:0},byBan={}
  let autoNight=0
- $('offAuto').textContent=''
  if(automatic){
   for(const k of shifts){
    const a=number('blue'+k,31)||0,b=number('red'+k,31)||0
@@ -2185,8 +2232,11 @@ function calculate(){
   $('blueH').placeholder=fmt(counts.blue*daily)
   $('redH').placeholder=fmt(counts.red*daily)
   $('offNight').placeholder=fmt(autoNight)
-  for(const [key,value] of [['blue',blue],['red',red]])if(value)$(key+'Shift').textContent+=' · '+fmt(value)
-  $('offAuto').textContent=(hasManual()?words('Adjusted','Binago'):words('Automatic','Automatic'))+' · '+fmt(off)+words(' worked',' oras')+' · '+fmt(offN)+words(' night',' sa gabi')
+  for(const [id,hours] of [['blueH',blue],['redH',red],['offNight',offN]]){
+   const button=$(id+'Edit')
+   button.firstChild.textContent=fmt(hours)+words(' hr',' oras')
+   button.setAttribute('aria-label',button.getAttribute('aria-label')+' '+button.textContent)
+  }
   for(const [type,hours] of [['blue',blue],['red',red]]){
    if(hours>24*counts[type]+1e-7||(!hours&&counts[type]))throw Error((type==='blue'?'公休':'法休')+words(' · Check shift days and adjusted hours.',' · I-check ang bilang ng araw at binagong oras.'))
   }
