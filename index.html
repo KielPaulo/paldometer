@@ -732,7 +732,7 @@ article.starting + #modeBox #modePick{margin-bottom:0}
 const $=id=>document.getElementById(id),yen=n=>(n<0?'−':'')+'¥'+Math.abs(n).toLocaleString('en-US')
 const shifts=['A','B','C']
 for(const k of shifts)$('shifts').insertAdjacentHTML('beforeend','<label>'+k+' ban · Night hours / shift<input inputmode="decimal" id="n'+k+'" value="'+({A:4,B:0,C:3.75}[k])+'"></label><label>'+k+' ban · Allowance ¥ / shift<input inputmode="decimal" id="a'+k+'" value="'+({A:1500,B:0,C:1000}[k])+'"></label>')
-const appVersion='v1.0.4'
+const appVersion='v1.0.5'
 const terms={
 "Use one row per day. Enter time lost, not the clock time.": "Isang row bawat araw. Ilagay kung gaano katagal ang late o undertime.", "Late hours": "Late (oras)", "Left early (hr)": "Undertime (oras)", "Add another day": "Magdagdag ng araw", "Remove day": "Alisin ang araw", "Night hours lost": "Bawas sa night hours", "Using exact night hours.": "Gamit ang eksaktong night hours.", "Enter no more than one adjustment per day worked for each ban.": "Isang adjustment lang bawat araw na pinasok sa bawat ban.", "Late and early hours exceed one shift.": "Lampas sa isang shift ang late at undertime.", "Check late and early hours. Use 0.5 or 0:30 for 30 minutes.": "I-check ang late at undertime. Para sa 30 minuto, ilagay ang 0.5 o 0:30.",
 
@@ -772,9 +772,9 @@ const terms={
 'Clear all entries for this month, including days worked, overtime, deductions, attendance adjustments and exact hours? Your rates and settings will stay saved.':'Burahin lahat ng entry ngayong buwan, kasama ang mga araw na pinasok, OT, kaltas, attendance adjustments at eksaktong oras? Mananatili ang rates at settings mo.',
 'Clear entries':'I-clear lahat','Cancel':'Kanselahin',
 'Days worked':'Mga araw na pinasok','08:15 start':'Simula 08:15','00:15 start':'Simula 00:15','17:00 start':'Simula 17:00',
-'Overtime hours':'Mga oras ng OT','Night OT':'OT sa gabi',
+'Overtime hours':'Mga oras ng OT','Night OT':'OT sa gabi (may night diff)',
 'Partial leave & credits':'Partial leave at credits',
-'Paid leave days':'Bilang ng araw ng paid leave','Imported unpaid hours':'Regular hours na walang bayad',
+'Paid leave days':'Bilang ng araw ng paid leave (Yuukyu)','Imported unpaid hours':'Regular hours na walang bayad',
 'Imported hours. Clear if included in an adjustment.':'Oras na ibinawas sa basic pay',
 
 'Night hours credited on leave':'Night hours na bayad habang naka-leave',
@@ -818,7 +818,7 @@ function translate(s){
  if(terms[s])return terms[s]
  return s.replace('Triggers above ','PALDO! kapag lumampas ang take-home pay sa ').replace('Night OT pays ','Ang bayad sa OT sa gabi ay ').replace('/h including Night Differential. Changing base resets both rates.','/h kasama ang Night Diff. Kapag binago mo ang hourly rate, mare-reset ang OT rate at Night Diff.')
  .replace('Using exact regular and night hours.','Gamit ang eksaktong regular at night hours.').replace('Using exact regular hours.','Gamit ang eksaktong regular hours.').replace('Using exact night hours.','Gamit ang eksaktong night hours.')
- .replace('All OT ·','Lahat ng OT ·').replace('Night Differential ·','Night Diff ·').replace('Night ·','Gabi ·').replace(/ night$/,' sa gabi')
+ .replace('All OT ·','Lahat ng OT ·').replace('Night Differential ·','Night Diff ·').replace('Night ·','OT sa gabi (may night diff) ·').replace(/ night$/,' sa gabi')
  .replace(/^Check /,'I-check ang ').replace('. Enter a value from 0 to ','. Maglagay ng numero mula 0 hanggang ')
 }
 const textNodes=root=>{let w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],n;while(n=w.nextNode())if(n.data.trim())nodes.push(n);return nodes}
@@ -1509,7 +1509,7 @@ function previewWork(){
   line(words('Detected OT','Na-detect na OT'),fmt(value.ot))
   if(value.ot>0){
    line(words('Regular OT','Regular OT'),fmt(value.ot-value.nightOT))
-   line(words('Night OT','OT sa gabi')+' · 深夜残業 (shinya zangyō)',fmt(value.nightOT))
+   line(words('Night OT','OT sa gabi (may night diff)')+' · 深夜残業 (shinya zangyō)',fmt(value.nightOT))
   }
   line(words('Basic pay reduction','Bawas sa basic pay'),yen(Math.round(number('base')*value.loss)),'autoRegular')
   if(workRows.filter((x,i)=>i!==editIndex&&x.k===k).length>=regularSlots(k))throw Error(words('Select a ban with a regular attendance day.','Pumili ng ban na may regular na pasok.'))
@@ -1790,7 +1790,7 @@ function guideView(){
   jpLabel(id+'Lookup',(pdf?'':'実')+jp,(pdf?'':'jitsu ')+reading)
   $(id).setAttribute('aria-label',$(id+'Name').textContent+' · '+$(id+'Lookup').textContent)
  }
- $('paidHeading').textContent=w('Leave used','Nagamit na leave')
+ $('paidHeading').textContent=w('Leave used','Nagamit na leave (Yuukyu)')
  jpLabel('paidLookup','有休（全休）','yūkyū (zenkyū)')
  drawReference(pdf)
  $('leaveInstructions').textContent=w('Find','Hanapin ang')+' 消化した休暇 (shōka shita kyūka). '+w('Enter full days used, even if already included in attendance. Skip the remaining balance.','Ilagay ang buong araw na ginamit, kahit kasama na sa attendance. Huwag ilagay ang natitirang leave.')
@@ -1849,8 +1849,8 @@ function modeText(){
 }
 function offText(){
  const w=words
- $('offTitle').innerHTML=w('Day-off work','Pasok sa day off')+'<small>休日出勤 · kyūjitsu shukkin</small>'
- $('openOffRates').textContent=w('Edit day-off rates','Baguhin ang rates sa day off')+' →'
+ $('offTitle').innerHTML=w('Day-off work','Pasok sa day off (Kyuujitsu shukkin)')+w('<small>休日出勤 · kyūjitsu shukkin</small>','<small>休日出勤</small>')
+ $('openOffRates').textContent=w('Edit day-off rates','Baguhin ang rates sa day off (Kyuujitsu shukkin)')+' →'
  $('offCount').textContent=''
  $('offPay').hidden=true
  $('offJob').hidden=!jobMode
@@ -1912,10 +1912,10 @@ function showExtrasStatus(){
  const used=keys=>keys.some(k=>/[1-9]/.test($(k).value))
  const active=[]
  if(workRows.length||used(['miss']))active.push(words('Attendance','Attendance')+(workRows.length?' × '+workRows.length:''))
- if(used(offKeys))active.push(words('Day-off work','Pasok sa day off')+$('offCount').textContent)
- if(used(['paidA','paidB','paidC','leave','credit']))active.push(words('Paid leave','Paid leave')+$('paidCount').textContent)
+ if(used(offKeys))active.push(words('Day-off work','Pasok sa day off (Kyuujitsu shukkin)')+$('offCount').textContent)
+ if(used(['paidA','paidB','paidC','leave','credit']))active.push(words('Paid leave','Paid leave (Yuukyu)')+$('paidCount').textContent)
  $('extras').classList.toggle('active',!!active.length)
- $('extrasNote').textContent=active.length?words('Included · ','Kasama · ')+active.join(' / '):words('Late arrival, early out, day-off work or paid leave','Late, undertime, pasok sa day off o paid leave')
+ $('extrasNote').textContent=active.length?words('Included · ','Kasama · ')+active.join(' / '):words('Late arrival, early out, day-off work or paid leave','Late, undertime, pasok sa day off (Kyuujitsu shukkin) o paid leave (Yuukyu)')
  if($('error').textContent&&active.length&&!$('extras').open){
   $('extras').open=true
   if(used(offKeys))$('offPanel').open=true
@@ -1933,9 +1933,9 @@ function drawMode(){
  $('jobDeds').hidden=!jobMode
  $('dayHeading').textContent=words('Total attendance days','Kabuuang araw ng attendance')
 
- $('paidHeading').textContent=words('Paid leave','Paid leave')
+ $('paidHeading').textContent=words('Paid leave','Paid leave (Yuukyu)')
  $('leaveInstructions').textContent=jobMode?words('Enter full paid leave days already counted in Jobcan attendance and working hours. Keep the original night hours.','Ilagay ang full-day leave na kasama na sa bilang ng araw at oras sa Jobcan. Kopyahin ang orihinal na night hours.'):words('Of the days counted above, how many were full paid leave? Use the scheduled ban.','Sa kabuuang attendance, ilan ang buong araw na paid leave? Gamitin ang naka-schedule na ban.')
- $('leaveSettings').textContent=words('Paid leave per ban','Paid leave bawat ban')
+ $('leaveSettings').textContent=words('Paid leave per ban','Paid leave (Yuukyu) bawat ban')
  $('creditHelp').textContent=words('Paldometer adds the night hours below for each full day of paid leave on that shift. Set the credit to 0 if Jobcan already includes it. Shift allowances are off by default for paid leave.','Sa bawat buong araw ng paid leave, idinadagdag ng Paldometer ang night hours ng naka-schedule na ban. Gawing 0 kung kasama na sa Jobcan. Naka-off ang shift allowance sa paid leave bilang default.')
  for(const k of shifts)$('allowText'+k).textContent=banName(k)+' · '+words('Pay shift allowance on leave','May shift allowance sa leave')
  for(const k of shifts){
@@ -2088,9 +2088,9 @@ function leaveDetails(days,paidDays,night,nt,allowanceDays,extraDays){
  line(w('Total attendance','Kabuuang attendance'),days+paidDays+extraDays)
  if(!jobMode){
   line(w('Regular days','Regular na pasok'),days)
-  line(w('Day-off shifts','Pasok sa day off'),extraDays)
+  line(w('Day-off shifts','Pasok sa day off (Kyuujitsu shukkin)'),extraDays)
  }
- line(w('Paid leave','Paid leave'),paidDays)
+ line(w('Paid leave','Paid leave (Yuukyu)'),paidDays)
  line(w('Allowance days','Araw na may allowance'),allowanceDays)
  line(jobMode?w('Jobcan night hours','Night hours sa Jobcan'):w('Worked night hours','Night hours sa trabaho'),fmt(night))
  for(const k of shifts){
@@ -2328,7 +2328,7 @@ function calculate(){
  $('lines').insertBefore(deductionLine,$('lines').lastElementChild)
  if(paidDays){
   const line=document.createElement('p')
-  line.textContent=words('Paid leave included','Kasamang paid leave')+' · '+fmt(paidDays*length)+words(' regular',' regular')+' · '+fmt(paidCredit)+words(' night',' night')
+  line.textContent=words('Paid leave included','Kasamang paid leave (Yuukyu)')+' · '+fmt(paidDays*length)+words(' regular',' regular')+' · '+fmt(paidCredit)+words(' night',' night')
   $('lines').append(line)
  }
  $('error').textContent=''
